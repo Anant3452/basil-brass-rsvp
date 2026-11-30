@@ -1,5 +1,7 @@
 # Component Map: Basil & Brass RSVP system
 
+**PDF version:** [Component_Map_BasilBrass.pdf](Component_Map_BasilBrass.pdf) (A3 landscape, 2 pages).
+
 Columns are stages; rows are actors. Each box is a step; follow the arrows (→) from trigger to output.
 
 | Actor (role) | 1. Trigger | 2. Input | 3. Context | 4. Processing (check / filter) | 5. AI (creates) | 6. Output |

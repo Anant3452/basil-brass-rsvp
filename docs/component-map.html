@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Component Map - Basil &amp; Brass RSVP</title>
+<style>
+  @page { size: A3 landscape; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; }
+  body { font-family: -apple-system, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif; color: #16181a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 420mm; height: 297mm; padding: 10mm 14mm 10mm; position: relative; overflow: hidden; page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+
+  header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 5mm; }
+  .brand { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #a87b2c; }
+  h1 { margin: 2px 0 0; font-size: 28px; letter-spacing: -0.03em; font-weight: 650; }
+  h1 em { font-family: "Instrument Serif", Georgia, "Times New Roman", serif; font-weight: 400; color: #1f6f4a; }
+  .sub { color: #6b7075; font-size: 13px; margin-top: 4px; }
+  .legend { display: flex; gap: 14px; font-size: 11.5px; color: #3d4246; flex-wrap: wrap; justify-content: flex-end; max-width: 56%; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 14px; height: 10px; border-radius: 3px; display: inline-block; border: 1.5px solid; }
+  .ln { width: 26px; height: 0; border-top: 2px solid #3d4246; display: inline-block; }
+  .ln.dash { border-top-style: dashed; }
+
+  /* Grid */
+  .wrap { position: relative; }
+  .grid { display: grid; grid-template-columns: 34mm repeat(6, 1fr); border: 1px solid #e3e1da; border-radius: 10px; overflow: hidden; }
+  .colhead { padding: 9px 10px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; text-align: center; border-left: 1px solid #e3e1da; border-bottom: 1px solid #e3e1da; }
+  .colhead small { display: block; font-size: 10px; font-weight: 500; text-transform: none; letter-spacing: 0; color: #6b7075; margin-top: 2px; }
+  .colhead .n { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #16181a; color: #fff; font-size: 10px; margin-right: 6px; vertical-align: 1px; }
+  .corner { background: #f6f5f1; border-bottom: 1px solid #e3e1da; padding: 9px 10px; font-size: 11px; color: #6b7075; font-weight: 600; display: flex; align-items: flex-end; }
+  .actor { padding: 6px 10px; border-top: 1px solid #e3e1da; background: #faf9f6; display: flex; flex-direction: column; justify-content: center; }
+  .actor b { font-size: 13.5px; letter-spacing: -0.01em; }
+  .actor span { font-size: 10.5px; color: #6b7075; line-height: 1.35; margin-top: 3px; }
+  .actor i { font-style: normal; display: inline-block; font-size: 9px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 1px 6px; border-radius: 4px; margin-bottom: 4px; width: fit-content; }
+  .cell { border-top: 1px solid #e3e1da; border-left: 1px solid #e3e1da; padding: 6px 8px; display: flex; flex-direction: column; gap: 6px; justify-content: center; min-height: 17mm; }
+  .cell.s6 .box { margin-right: 12px; }
+
+  /* stage tints */
+  .s1 { background: #f3f6fb; } .s2 { background: #f6f8f4; } .s3 { background: #fbf8f1; }
+  .s4 { background: #f4f7f6; } .s5 { background: #fbf5ec; } .s6 { background: #f5f4f9; }
+  .colhead.s1 { color: #2463b5; } .colhead.s2 { color: #3f6b2a; } .colhead.s3 { color: #8a6a22; }
+  .colhead.s4 { color: #1f6f4a; } .colhead.s5 { color: #a0651a; } .colhead.s6 { color: #5b4a9a; }
+
+  .box { position: relative; z-index: 2; background: #fff; border: 1.5px solid #cfd4d0; border-radius: 8px; padding: 5px 8px 6px; font-size: 10.5px; line-height: 1.33; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  .box .id { display: inline-block; font-family: "SF Mono", Menlo, monospace; font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 4px; color: #fff; margin-right: 5px; vertical-align: 1px; }
+  .box b { font-size: 11.5px; }
+  .box ul { margin: 2px 0 0; padding-left: 14px; columns: 2; column-gap: 14px; }
+  .box li { margin: 0; break-inside: avoid; }
+  .box code { font-family: "SF Mono", Menlo, monospace; font-size: 10px; background: #f2f1ec; padding: 0 3px; border-radius: 3px; }
+
+  .t1 { border-color: #2463b5; } .t1 .id { background: #2463b5; }
+  .t2 { border-color: #3f6b2a; } .t2 .id { background: #3f6b2a; }
+  .t3 { border-color: #a87b2c; } .t3 .id { background: #a87b2c; }
+  .t4 { border-color: #1f6f4a; } .t4 .id { background: #1f6f4a; }
+  .t5 { border-color: #c2741c; border-width: 2px; background: #fffaf2; } .t5 .id { background: #c2741c; }
+  .t6 { border-color: #5b4a9a; } .t6 .id { background: #5b4a9a; }
+  .err { border-color: #c0392b; background: #fff7f6; } .err .id { background: #c0392b; }
+  .fallback { border-style: dashed; }
+  .gate { border: 2.5px solid #16181a; background: #fffdf5; box-shadow: 0 0 0 4px #f3d98f; }
+  .gate .badge { display: inline-block; background: #16181a; color: #f3d98f; font-size: 9px; font-weight: 800; letter-spacing: .08em; padding: 2px 7px; border-radius: 4px; margin-bottom: 5px; }
+
+  svg.arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; overflow: visible; }
+
+  .flow { margin-top: 4mm; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 11.5px; }
+  .flow b { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #6b7075; margin-right: 6px; }
+  .flow span.k { font-family: "SF Mono", Menlo, monospace; font-weight: 700; font-size: 10.5px; padding: 2px 6px; border-radius: 5px; background: #f2f1ec; }
+  .flow span.a { color: #9aa0a4; }
+  .flow span.gk { background: #16181a; color: #f3d98f; }
+  footer { position: absolute; left: 14mm; right: 14mm; bottom: 8mm; display: flex; justify-content: space-between; font-size: 10px; color: #9aa0a4; }
+
+  /* Page 2 */
+  .p2 h2 { font-size: 24px; letter-spacing: -0.02em; margin: 0 0 4px; }
+  .p2 .lede { color: #6b7075; font-size: 13px; margin: 0 0 8mm; }
+  .checks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5mm 8mm; }
+  .check { border: 1px solid #e3e1da; border-radius: 10px; padding: 12px 14px; display: grid; grid-template-columns: 26px 1fr; gap: 10px; }
+  .check .num { width: 26px; height: 26px; border-radius: 50%; background: #1f6f4a; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 12px; }
+  .check h3 { margin: 2px 0 4px; font-size: 14.5px; }
+  .check p { margin: 0; font-size: 12px; color: #3d4246; line-height: 1.5; }
+  .check p code { font-family: "SF Mono", Menlo, monospace; font-size: 11px; background: #f2f1ec; padding: 0 4px; border-radius: 3px; }
+  .rules { margin-top: 8mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; }
+  .rule { background: #faf9f6; border-radius: 10px; padding: 12px 14px; border: 1px solid #ecebe5; }
+  .rule h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #a87b2c; }
+  .rule ul { margin: 0; padding-left: 16px; font-size: 12px; line-height: 1.55; color: #3d4246; }
+  .rule pre { margin: 0; font-family: "SF Mono", Menlo, monospace; font-size: 11px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<!-- ===================== PAGE 1: THE MAP ===================== -->
+<section class="page">
+  <header>
+    <div>
+      <div class="brand">Basil &amp; Brass Events · RSVP &amp; Final Headcount</div>
+      <h1>Component <em>Map</em></h1>
+      <div class="sub">Who does what at each stage, from the host's upload (trigger) to the Final headcount (output). Follow the arrows.</div>
+    </div>
+    <div class="legend">
+      <span><span class="ln"></span> Main flow</span>
+      <span><span class="ln dash"></span> Fallback / context feed</span>
+      <span><span class="sw" style="border-color:#1f6f4a;background:#fff"></span> Processing (check / filter / allocate)</span>
+      <span><span class="sw" style="border-color:#c2741c;background:#fffaf2"></span> AI (creates)</span>
+      <span><span class="sw" style="border-color:#16181a;background:#fffdf5;box-shadow:0 0 0 2px #f3d98f"></span> Human review gate</span>
+      <span><span class="sw" style="border-color:#c0392b;background:#fff7f6"></span> Error path</span>
+    </div>
+  </header>
+
+  <div class="wrap" id="wrap">
+    <div class="grid">
+      <div class="corner">Actor ↓ &nbsp;/&nbsp; Stage →</div>
+      <div class="colhead s1"><span class="n">1</span>Trigger<small>what starts it</small></div>
+      <div class="colhead s2"><span class="n">2</span>Input<small>data coming in</small></div>
+      <div class="colhead s3"><span class="n">3</span>Context<small>extra info given</small></div>
+      <div class="colhead s4"><span class="n">4</span>Processing<small>check · filter · rules</small></div>
+      <div class="colhead s5"><span class="n">5</span>AI<small>creates / interprets</small></div>
+      <div class="colhead s6"><span class="n">6</span>Output<small>what goes out</small></div>
+
+      <!-- Row: Host -->
+      <div class="actor"><i style="background:#16181a;color:#f3d98f">Person</i><b>Event host</b><span>Uploads the list; decides on VIPs; passes number to caterer</span></div>
+      <div class="cell s1"><div class="box t1" id="H1"><span class="id">H1</span><b>Uploads guest list</b> (.xlsx, one event) on the web app</div></div>
+      <div class="cell s2"></div>
+      <div class="cell s3"></div>
+      <div class="cell s4"></div>
+      <div class="cell s5"></div>
+      <div class="cell s6"><div class="box gate" id="H2"><span class="badge">HUMAN REVIEW GATE</span> <span class="id" style="background:#16181a">H2</span><b>Host reviews</b> the Final headcount + escalations, makes the call on silent VIPs, then sends the number to the caterer</div></div>
+
+      <!-- Row: Web app -->
+      <div class="actor"><i style="background:#e8eef8;color:#2463b5">Tool</i><b>Web app</b><span>Next.js on Vercel · UI + <code style="font-size:9.5px">/api/process</code></span></div>
+      <div class="cell s1"></div>
+      <div class="cell s2"><div class="box t2" id="W1"><span class="id">W1</span><b>Reads the workbook</b>: <code>Guests</code>, <code>Event</code>, optional <code>Replies</code> sheets</div></div>
+      <div class="cell s3"></div>
+      <div class="cell s4"></div>
+      <div class="cell s5"></div>
+      <div class="cell s6"><div class="box t6" id="W2"><span class="id">W2</span><b>Shows results</b>: headcount, guests, outbox; returns JSON (200 / 400)</div></div>
+
+      <!-- Row: Validator -->
+      <div class="actor"><i style="background:#e6f1ec;color:#1f6f4a">Tool</i><b>Validator</b><span>lib/roster.ts · checks the file before anything is sent</span></div>
+      <div class="cell s1"></div>
+      <div class="cell s2"></div>
+      <div class="cell s3"></div>
+      <div class="cell s4"><div class="box t4" id="P1"><span class="id">P1</span><b>Is the file valid?</b>
+        <ul><li>Both sheets present</li><li>Guest list not empty</li><li>Every guest has a valid email</li><li>Host email present &amp; valid</li><li>Capacity, gap, window &gt; 0</li></ul></div></div>
+      <div class="cell s5"></div>
+      <div class="cell s6"><div class="box err" id="X1"><span class="id">X1</span><b>✗ Invalid:</b> error email to host listing each problem. <b>0 emails to guests.</b></div></div>
+
+      <!-- Row: Engine -->
+      <div class="actor"><i style="background:#e6f1ec;color:#1f6f4a">Tool</i><b>RSVP engine</b><span>lib/engine.ts · virtual clock, applies the rules</span></div>
+      <div class="cell s1"></div>
+      <div class="cell s2"><div class="box t2" id="E1"><span class="id">E1</span><b>✓ Valid → T+0: invite every guest once</b>: coming? bringing anyone? dietary needs?</div></div>
+      <div class="cell s3"><div class="box t3" id="C1"><span class="id">C1</span><b>Event rules &amp; guest state</b>: capacity, reminder gap, RSVP window, VIP flags, reply order, do-not-contact list, clarification already sent?</div></div>
+      <div class="cell s4">
+        <div class="box t4" id="E2"><span class="id">E2</span><b>Reminders</b> at gap ×1, ×2 (max 2), only to guests who haven't replied, never to decliners / opt-outs</div>
+        <div class="box t4" id="E3"><span class="id">E3</span><b>Unclear reply → 1 clarification</b>; still unclear → counted as not attending</div>
+        <div class="box t4" id="E4"><span class="id">E4</span><b>Window closes → allocate seats</b>: VIPs first, then reply order; party doesn't fit → WAITLISTED; silent VIP → NO_REPLY</div>
+      </div>
+      <div class="cell s5"></div>
+      <div class="cell s6"><div class="box t6" id="E5"><span class="id">E5</span><b>Sends emails</b> (subjects start <code>[EV-01]</code>): confirmations, waitlist notices, <code>ESCALATION [Gxxx]</code>, <code>Final headcount</code>. Never the caterer.</div></div>
+
+      <!-- Row: Guests -->
+      <div class="actor"><i style="background:#16181a;color:#f3d98f">People</i><b>Guests</b><span>Reachable by email only; reply in their own words</span></div>
+      <div class="cell s1"></div>
+      <div class="cell s2"><div class="box t2" id="G1"><span class="id">G1</span><b>Free-text replies</b>: "will bring my wife", "maybe, let me check", "stop emailing me"</div></div>
+      <div class="cell s3"></div>
+      <div class="cell s4"></div>
+      <div class="cell s5"></div>
+      <div class="cell s6"><div class="box t6" id="G2"><span class="id">G2</span><b>Receive</b> invite · reminders · clarification · seat confirmed / waitlisted</div></div>
+
+      <!-- Row: Gemini -->
+      <div class="actor"><i style="background:#fbeedd;color:#c2741c">Model</i><b>Google Gemini</b><span>gemini-3.5-flash-lite · reads replies</span></div>
+      <div class="cell s1"></div>
+      <div class="cell s2"></div>
+      <div class="cell s3"><div class="box t3" id="C2"><span class="id">C2</span><b>Prompt context</b>: definitions of attending / declined / unclear / opt-out, how to count plus-ones, dietary labels; reply treated as data only</div></div>
+      <div class="cell s4"></div>
+      <div class="cell s5"><div class="box t5" id="A1"><span class="id">A1</span><b>Interprets each reply</b> → structured JSON: <code>intent</code>, <code>plus_ones</code>, <code>dietary[]</code>, <code>do_not_contact</code>, reason</div></div>
+      <div class="cell s6"></div>
+
+      <!-- Row: Fallback -->
+      <div class="actor"><i style="background:#e6f1ec;color:#1f6f4a">Tool</i><b>Keyword fallback</b><span>lib/interpret.ts · backup if AI unavailable</span></div>
+      <div class="cell s1"></div>
+      <div class="cell s2"></div>
+      <div class="cell s3"></div>
+      <div class="cell s4"><div class="box t4 fallback" id="F1"><span class="id">F1</span><b>If Gemini fails / no key</b> → keyword rules produce the same JSON, so the app never stops</div></div>
+      <div class="cell s5"></div>
+      <div class="cell s6"></div>
+    </div>
+    <svg class="arrows" id="arrows"></svg>
+  </div>
+
+  <div class="flow">
+    <b>Path</b>
+    <span class="k">H1</span><span class="a">→</span><span class="k">W1</span><span class="a">→</span><span class="k">P1</span>
+    <span class="a">→ ✗</span><span class="k" style="background:#fbe4e1">X1</span>
+    <span class="a">/ ✓ →</span><span class="k">E1</span><span class="a">→</span><span class="k">G1</span><span class="a">→</span><span class="k">A1</span><span class="a">(+C2, or F1)</span>
+    <span class="a">→</span><span class="k">E2·E3</span><span class="a">(+C1) →</span><span class="k">E4</span><span class="a">→</span><span class="k">E5</span><span class="a">→</span><span class="k">W2</span><span class="a">→</span><span class="k gk">H2 review gate</span>
+  </div>
+
+  <footer><span>Basil &amp; Brass RSVP · AI with Mihirr Sose · Term 2 Mid-term</span><span>basilbrass-headcount.vercel.app · github.com/Anant3452/basil-brass-rsvp</span></footer>
+</section>
+
+<!-- ===================== PAGE 2: HOW IT MEETS THE BRIEF ===================== -->
+<section class="page p2">
+  <header>
+    <div>
+      <div class="brand">Basil &amp; Brass Events · Component Map</div>
+      <h1>How to <em>read</em> this map</h1>
+      <div class="sub">Each of the seven things a Component Map should include, and where to find it on page 1.</div>
+    </div>
+  </header>
+
+  <div class="checks">
+    <div class="check"><span class="num">1</span><div><h3>Six stages as columns</h3><p>Trigger → Input → Context → Processing → AI → Output run left to right across the top, each with its own colour.</p></div></div>
+    <div class="check"><span class="num">2</span><div><h3>One row per actor, role underneath</h3><p>Event host, Web app, Validator, RSVP engine, Guests, Google Gemini and Keyword fallback each get a row, labelled Person / Tool / Model with a one-line role.</p></div></div>
+    <div class="check"><span class="num">3</span><div><h3>One box per step, in the right place</h3><p>Every step has an ID (H1, W1, P1, E1–E5, G1–G2, C1–C2, A1, F1, X1) and sits in its actor's row and its stage's column. E.g. <code>A1</code> = Gemini row × AI column.</p></div></div>
+    <div class="check"><span class="num">4</span><div><h3>Arrows show the flow</h3><p>Solid arrows trace the main path from the host's upload to the review gate; the strip under the grid spells it out: <code>H1 → W1 → P1 → E1 → G1 → A1 → E3/E4 → E5 → W2 → H2</code>.</p></div></div>
+    <div class="check"><span class="num">5</span><div><h3>Context sources</h3><p><code>C2</code>: the prompt's definitions of each reply type, plus-one counting and dietary labels, fed into Gemini. <code>C1</code>: the event's rules and each guest's state, fed into the engine.</p></div></div>
+    <div class="check"><span class="num">6</span><div><h3>Processing kept separate from AI</h3><p>Checks and rules (P1, E2–E4, F1) sit in the Processing column. Only <code>A1</code>, Gemini reading replies, is in the AI column. AI never decides seats or sends emails.</p></div></div>
+    <div class="check"><span class="num">7</span><div><h3>Human review gate</h3><p><code>H2</code> (black box with the gold outline): the host reads the Final headcount and escalations, decides on silent VIPs, and only then gives the number to the caterer. The system never contacts the caterer.</p></div></div>
+    <div class="check"><span class="num">✓</span><div><h3>Error path</h3><p>If the file is incomplete or doesn't make sense, <code>P1</code> routes to <code>X1</code>: the host is told exactly what's wrong and nothing is sent to guests.</p></div></div>
+  </div>
+
+  <div class="rules">
+    <div class="rule"><h4>Rules the engine enforces</h4><ul>
+      <li>Invite every guest exactly once at T+0</li><li>Max 2 reminders, every <i>gap</i> minutes</li><li>Decliners &amp; "leave me alone" never emailed again</li><li>Unclear → 1 clarification → else not attending</li><li>Plus-ones take seats; never exceed capacity</li><li>VIPs first, then reply order; overflow waitlisted</li></ul></div>
+    <div class="rule"><h4>Final headcount email (to host)</h4><pre>Subject: [EV-01] Final headcount
+
+G001 | ATTENDING | 2
+G002 | DECLINED | 0
+G003 | WAITLISTED | 0
+G004 | NO_REPLY | 0
+
+Total headcount (incl. plus-ones): 2
+Dietary requirements:
+Vegetarian: 2</pre></div>
+    <div class="rule"><h4>Other outputs</h4><ul>
+      <li><code style="font-family:Menlo,monospace;font-size:11px">[EV-01] ESCALATION [G004]</code>: VIP with no reply, sent straight away</li>
+      <li>Guests: seat confirmed / clear waitlist notice</li>
+      <li>Invalid file: error email to host, 0 guest emails</li>
+      <li>Every subject starts with the event ID</li>
+      <li>Talks to guests and host only, never the caterer</li></ul></div>
+  </div>
+
+  <footer><span>Basil &amp; Brass RSVP · AI with Mihirr Sose · Term 2 Mid-term</span><span>Page 2 of 2</span></footer>
+</section>
+
+<script>
+(function () {
+  const wrap = document.getElementById('wrap');
+  const svg = document.getElementById('arrows');
+  const NS = 'http://www.w3.org/2000/svg';
+  // [from, to, style, label]
+  const edges = [
+    ['H1', 'W1', 'main'],
+    ['W1', 'P1', 'main'],
+    ['P1', 'X1', 'err', '✗'],
+    ['P1', 'E1', 'elbow', '✓'],
+    ['E1', 'G1', 'main'],
+    ['G1', 'A1', 'main'],
+    ['C2', 'A1', 'ctx'],
+    ['A1', 'E4', 'up'],
+    ['F1', 'E4', 'fb'],
+    ['C1', 'E2', 'ctx'],
+    ['E3', 'E4', 'main'],
+    ['E4', 'E5', 'main'],
+    ['E5', 'G2', 'main'],
+    ['E5', 'W2', 'side'],
+    ['W2', 'H2', 'main'],
+  ];
+  const colors = { main: '#16181a', elbow: '#16181a', up: '#16181a', side: '#16181a', err: '#c0392b', ctx: '#a87b2c', fb: '#1f6f4a' };
+  const defs = document.createElementNS(NS, 'defs');
+  for (const [k, c] of Object.entries(colors)) {
+    const m = document.createElementNS(NS, 'marker');
+    m.setAttribute('id', 'm-' + k); m.setAttribute('viewBox', '0 0 10 10'); m.setAttribute('refX', '9'); m.setAttribute('refY', '5');
+    m.setAttribute('markerWidth', '7'); m.setAttribute('markerHeight', '7'); m.setAttribute('orient', 'auto-start-reverse');
+    const p = document.createElementNS(NS, 'path'); p.setAttribute('d', 'M0,0 L10,5 L0,10 z'); p.setAttribute('fill', c);
+    m.appendChild(p); defs.appendChild(m);
+  }
+  svg.appendChild(defs);
+  const W = wrap.getBoundingClientRect();
+  const R = (id) => { const r = document.getElementById(id).getBoundingClientRect(); return { l: r.left - W.left, r: r.right - W.left, t: r.top - W.top, b: r.bottom - W.top, cx: (r.left + r.right) / 2 - W.left, cy: (r.top + r.bottom) / 2 - W.top }; };
+  for (const [a, b, style, label] of edges) {
+    const A = R(a), B = R(b);
+    let x1, y1, x2, y2, d;
+    const sameCol = Math.abs(A.cx - B.cx) < 30;
+    if (style === 'elbow') {          // left along the row, then down into the target's top
+      x1 = A.l; y1 = A.cy; x2 = B.cx; y2 = B.t;
+      d = `M${x1},${y1} L${x2 + 14},${y1} Q${x2},${y1} ${x2},${y1 + 14} L${x2},${y2}`;
+    } else if (style === 'up') {      // up out of the source's top, then left into the target's right side
+      x1 = A.cx; y1 = A.t; x2 = B.r; y2 = B.cy;
+      d = `M${x1},${y1} L${x1},${y2 + 14} Q${x1},${y2} ${x1 - 14},${y2} L${x2},${y2}`;
+    } else if (style === 'side') {    // route up the right-hand gutter so it doesn't cross boxes in between
+      const gx = Math.max(A.r, B.r) + 8;
+      x1 = A.r; y1 = A.cy; x2 = B.r; y2 = B.cy;
+      d = `M${x1},${y1} L${gx},${y1} L${gx},${y2} L${x2},${y2}`;
+    } else if (sameCol) {
+      if (B.cy > A.cy) { x1 = A.cx; y1 = A.b; x2 = B.cx; y2 = B.t; }
+      else { x1 = A.cx; y1 = A.t; x2 = B.cx; y2 = B.b; }
+      d = `M${x1},${y1} L${x2},${y2}`;
+    } else {
+      if (B.cx > A.cx) { x1 = A.r; y1 = A.cy; x2 = B.l; y2 = B.cy; }
+      else { x1 = A.l; y1 = A.cy; x2 = B.r; y2 = B.cy; }
+      const dx = Math.max(40, Math.abs(x2 - x1) * 0.45) * (x2 > x1 ? 1 : -1);
+      d = `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`;
+    }
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', colors[style]);
+    p.setAttribute('stroke-width', ['ctx','fb','err'].includes(style) ? '1.6' : '1.8');
+    if (style === 'ctx' || style === 'fb') p.setAttribute('stroke-dasharray', '5 4');
+    p.setAttribute('marker-end', `url(#m-${style})`);
+    p.setAttribute('opacity', '0.85');
+    svg.appendChild(p);
+    if (label) {
+      const t = document.createElementNS(NS, 'text');
+      const len = p.getTotalLength(); const pt = p.getPointAtLength(len * 0.5);
+      t.setAttribute('x', pt.x + 6); t.setAttribute('y', pt.y - 5); t.setAttribute('font-size', '13'); t.setAttribute('font-weight', '700');
+      t.setAttribute('fill', colors[style]); t.textContent = label; svg.appendChild(t);
+    }
+  }
+})();
+</script>
+</body>
+</html>
