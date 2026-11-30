@@ -1,97 +1,110 @@
 # Demo video: voiceover script
 
-**Length:** about 4 minutes (roughly 520 words at a relaxed pace).
-**Before you hit record:**
-- Open these tabs: the live app (https://basilbrass-headcount.vercel.app), the GitHub repo, the Vercel project, and `COMPONENT_MAP.md` on GitHub.
-- Download `BasilBrass_Input_Template.xlsx`, `02_full_scenario_with_replies.xlsx`, `05_invalid_guest_without_email.xlsx` and `03_invalid_missing_event_sheet.xlsx` from the app's Sample files panel.
-- Do one test run so Gemini is warmed up.
+About 4 minutes. Lines in **[brackets]** are what you do on screen. Everything else is what you say. This is a guide, not a teleprompter: if a line comes out differently when you say it, keep your version.
 
-Lines in **[brackets]** are what to do on screen. Everything else is what you say. Rephrase freely so it sounds like you.
+**Before recording:** open the live app, the GitHub repo and the Vercel project in tabs. Download four files from the app's sample list: the template, `02_full_scenario`, `05_invalid_guest_without_email` and `03_invalid_missing_event_sheet`. Do one test run so Gemini is warmed up.
 
 ---
 
-## 1. The problem (0:00 – 0:25)
+## 1. Why this exists (0:00 – 0:25)
 
-**[Live app on screen, top of page]**
+**[Live app on screen]**
 
-> Hi, I'm Anant. This is my mid-term build for Basil & Brass Events, an events agency in Pune.
-> For every event, someone emails the guest list, chases people who haven't replied, and keeps a tally in a spreadsheet. About one event in three ends up with the wrong headcount, and the caterer over-orders, which costs the agency forty to sixty thousand rupees each time.
-> My app fixes that. The host uploads the guest list and gets back a reliable final headcount and dietary summary, and nobody on the team has to chase a single guest.
+> So, Basil & Brass is an events agency in Pune. Every event, someone on the team emails the guest list, chases people who don't reply, and keeps count in a spreadsheet.
+>
+> And it goes wrong a lot, about one event in three. The caterer over-orders, and that's forty to sixty thousand rupees gone every time.
+>
+> So I built this. The host uploads the guest list, and the app handles everything: emailing guests, chasing them, reading their replies. At the end the host gets one clean headcount.
 
-## 2. The live link (0:25 – 0:35)
+## 2. The link (0:25 – 0:35)
 
-**[Point at the address bar, scroll slowly over the page]**
+**[Scroll down the page slowly]**
 
-> This is the live app on Vercel. It opens straight away with no login. On the right are sample files, and at the bottom is the API that an automated test can call directly.
+> This is live on Vercel, no login. There are sample files here, and at the bottom there's an API, so a test script can hit it directly.
 
-## 3. The official template (0:35 – 1:05)
+## 3. The basic template (0:35 – 1:05)
 
-**[Upload `BasilBrass_Input_Template.xlsx` → Run RSVP process]**
+**[Upload the template → Run]**
 
-> First, the exact template from the brief: one guest, Neha, who is a VIP, at an event with a 15-minute reminder gap and a 45-minute RSVP window.
-> There are no replies in this file, so the system does what the brief says. It invites her at minute zero, sends two reminders at minute 15 and minute 30 (never more than two), and closes the window at 45.
+> Let me start with the exact template from the brief. It's one guest, Neha, and she's a VIP.
+>
+> There are no replies in this file, so watch what happens. She gets invited at minute zero, a reminder at 15, another at 30, and that's it. Two reminders, max. Then the window closes at 45.
 
-**[Point at the Final headcount email, then the Escalation card]**
+**[Point at the Final headcount, then the escalation]**
 
-> She never replied, so she shows as NO_REPLY with zero seats and isn't counted. Because she's a VIP, the host also gets a separate email with the subject "ESCALATION G001". Every subject starts with the event ID in square brackets.
+> She never answered, so she's NO_REPLY and doesn't count. But she's a VIP, so the host gets a separate heads-up: "ESCALATION G001". It's the host's call what to do with her.
 
-## 4. Adding a reply live (1:05 – 1:30)
+## 4. Typing a reply (1:05 – 1:30)
 
-**[Open "Optional: simulate guest replies" → Add reply → G001, minute 2, type: `Yes! Coming with my two kids, one of them is vegan` → Run]**
+**[Open "simulate guest replies" → Add reply → G001, minute 2 → type: `Yes! Coming with my two kids, one of them is vegan` → Run]**
 
-> Guests answer in their own words, so let me type a reply as Neha: "Yes, coming with my two kids, one of them is vegan."
-> Google Gemini reads that reply. It works out that she's attending, bringing two extra people, and that one person is vegan.
+> Now say Neha does reply, and like a normal person she writes: "Yes! Coming with my two kids, one of them is vegan."
+>
+> No form, no dropdowns. Gemini reads it.
 
-**[Point at the banner "Replies read by: Google Gemini", then the headcount]**
+**[Point at the result]**
 
-> Now she's ATTENDING with 3 seats, Vegan is counted once, and there's no escalation.
+> And it gets it right. She's coming, that's three seats, one vegan. The escalation's gone too.
 
-## 5. The full scenario (1:30 – 2:50)
+## 5. A real-looking event (1:30 – 2:50)
 
-**[Briefly open `02_full_scenario_with_replies.xlsx` in Excel and show the Replies sheet, then upload it to the app → Run]**
+**[Quickly show the Replies sheet in Excel, then upload `02_full_scenario` → Run]**
 
-> Now a realistic event: ten guests, a venue that holds only eight people, and a Replies sheet with messages written the way people actually write.
+> Okay, something messier. Ten guests, a venue that only fits eight, and a bunch of replies written the way people actually text.
 
-**[Scroll down to the Guests table, pointing at each row as you mention it]**
+**[Scroll to the Guests table, point as you go]**
 
-> G002 said "I'll be there and will bring my wife, we're both vegetarian". That's 2 seats and two vegetarians. Gemini's reasoning is shown right in the table.
-> G005 said "Maybe, let me check my calendar". That's unclear, so the system sent exactly one clarification email. Their second reply was still unsure, so they're counted as not attending.
-> G007 said "Please stop emailing me", so they're never contacted again.
-> Now capacity. G008 is a VIP, so they're seated first. G009 wants to bring two people, a party of three, but by then only two seats are left. So G009 is WAITLISTED and gets an email saying clearly that they don't have a seat yet. G010 is coming alone and still fits.
-> G001 and G004 are VIPs who never replied, so the host gets two escalation emails.
+> G002 says he's bringing his wife and they're both vegetarian. So that's two seats and two vegetarians. You can actually see Gemini's reasoning right here.
+>
+> G005 says "maybe, let me check". That's not an answer, so the app sends her one follow-up asking for a yes or no. She comes back still unsure, so she's counted as not coming. One follow-up, no endless chasing.
+>
+> G007 says "please stop emailing me". Done, she never hears from us again.
+>
+> Now here's where it gets interesting, because we only have eight seats. G008 is a VIP, so he gets seated first. G009 wants to bring two people, but by the time we get to her there are only two seats left and she needs three. So she's waitlisted, and she gets an email that says that clearly, not a vague "we'll see". And G010 is coming alone, so he still fits.
+>
+> G001 and G004 are VIPs who never replied, so the host gets flagged about both.
 
 **[Scroll up to the Final headcount email]**
 
-> And here's the one email the host gets: one line per guest in exactly the format from the brief, ID, status and seats, then the total headcount including plus-ones, 7 out of 8, and a count of each dietary requirement.
+> And this is what the host actually gets. One email, one line per guest, exactly in the format from the brief. Then the total, seven out of eight, and the dietary counts underneath.
 
-**[Expand "Full outbox"]**
+**[Expand the outbox]**
 
-> The full outbox shows every email the system sent, all 26, with timings. Notice it talks only to guests and the host. It never contacts the caterer.
+> If you want to see everything, here's every email it sent, all 26 of them. And notice there's nothing to the caterer. The app only talks to guests and the host.
 
-## 6. Bad input (2:50 – 3:20)
+## 6. Breaking it on purpose (2:50 – 3:20)
 
-**[Upload `05_invalid_guest_without_email.xlsx` → Run]**
+**[Upload `05_invalid_guest_without_email` → Run]**
 
-> What if the file is wrong? Here one guest has no email address. The app says exactly what's wrong and which row, drafts an email to the host, and sends nothing to any guest.
+> Now let me try to break it. In this file one guest has no email address.
+>
+> It doesn't crash. It tells you exactly which row is the problem, writes the host an email about it, and doesn't send a single email to the guests.
 
-**[Upload `03_invalid_missing_event_sheet.xlsx` → Run]**
+**[Upload `03_invalid_missing_event_sheet` → Run]**
 
-> Here the Event sheet is missing entirely. There's no host email to write to, so the error is shown on screen. The app never crashes. It returns a clear error and keeps running.
+> And here the whole Event sheet is missing. Same thing: a clear message, nothing goes out, and the app keeps running.
 
-## 7. How it's built (3:20 – 4:00)
+## 7. How it's put together (3:20 – 4:00)
 
-**[Open COMPONENT_MAP.md on GitHub]**
+**[Open COMPONENT_MAP.md]**
 
-> Here's how it fits together. The host's upload goes to a validator that checks the file before anything is sent. That's processing, and it's kept separate from the AI step. Gemini reads each free-text reply and returns structured data: whether they're coming, how many extra people, and dietary needs. If Gemini is ever unavailable, a keyword-based fallback takes over, so the app always gives an answer. The engine then handles reminders, clarifications, seat allocation, the waitlist and escalations. The human review gate is the host, who reads the final headcount and makes the call on VIPs before anything goes to the caterer.
+> Quickly, how it works. The upload goes through a checker first, and nothing gets sent unless the file makes sense. That's kept separate from the AI.
+>
+> Gemini only does the part that needs judgement: reading people's replies. If Gemini ever goes down, a simple keyword backup takes over, so you still get an answer.
+>
+> Then the app handles the timing, the seats, the waitlist and the escalations. The last step is a person. The host reads the headcount and decides before anything goes to the caterer.
 
-**[Switch to the GitHub repo, then the Vercel project]**
+**[Show GitHub, then Vercel]**
 
-> The full code is in this public GitHub repo, and Vercel deploys automatically from it, so the live app always runs the same code. Thanks for watching.
+> The code's all on GitHub, and Vercel deploys straight from it, so what you see live is exactly what's in the repo.
+>
+> That's it. Thanks for watching!
 
 ---
 
-### Recording tips
-- Talk a little slower than feels natural, and pause for a second after each click so the screen catches up.
-- If Gemini takes a few seconds, fill the gap: "Gemini is reading the replies now…"
-- Use the replies editor only on the template file. Rows you add there replace the Replies sheet in whatever file you upload.
-- Upload as **YouTube → Unlisted** or **Google Drive → Anyone with the link can view**, then open the link in a private window to check it plays.
+### Tips
+- Don't read word for word. Glance at the section, then say it your way. It'll sound much more natural.
+- Pause a beat after each click so the screen catches up. If Gemini takes a second, just say "give it a sec…"
+- A small stumble is fine. You don't need to re-record for it.
+- Only use the reply editor on the template file. It replaces the Replies sheet in whatever file you upload.
+- Upload as YouTube **Unlisted** or Drive **"Anyone with the link"**, then test the link in a private window.
