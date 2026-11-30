@@ -100,7 +100,7 @@ export default function Home() {
           <details style={{ marginTop: 16 }}>
             <summary>2. Optional: simulate guest replies ({rows.length})</summary>
             <p className="muted small">
-              Guests answer in their own words; Claude reads each reply. Add replies here (or in a &quot;Replies&quot; sheet with guest_id, minutes_after_start, reply).
+              Guests answer in their own words; the AI (Gemini) reads each reply. Add replies here (or in a &quot;Replies&quot; sheet with guest_id, minutes_after_start, reply).
               Rows added here replace the sheet&apos;s replies. A guest can reply more than once (e.g. answering a clarification).
             </p>
             {rows.length > 0 && (
@@ -138,7 +138,7 @@ export default function Home() {
           </ul>
           <h3 style={{ marginTop: 16 }}>How it flows</h3>
           <div className="flow">
-            <span>Upload</span><span>Validate</span><span>Invite all</span><span>Reminders ×2</span><span>Claude reads replies</span><span>Clarify once</span><span>Allocate seats</span><span>Escalate VIPs</span><span>Final headcount</span>
+            <span>Upload</span><span>Validate</span><span>Invite all</span><span>Reminders ×2</span><span>AI reads replies</span><span>Clarify once</span><span>Allocate seats</span><span>Escalate VIPs</span><span>Final headcount</span>
           </div>
         </section>
       </div>
@@ -158,7 +158,7 @@ export default function Home() {
         <>
           <div className="banner ok">
             ✓ {res.event?.event_id} · {res.event?.event_name}: window closed after {res.event?.rsvp_window_minutes} min (simulated). {res.summary.emails_sent} emails sent.
-            {" "}Replies read by: {res.parser === "claude" ? "Claude" : res.parser === "rules" ? "keyword rules (fallback)" : "n/a (no replies)"}.
+            {" "}Replies read by: {res.parser === "gemini" ? "Google Gemini" : res.parser === "claude" ? "Claude" : res.parser === "rules" ? "keyword rules (fallback)" : "n/a (no replies)"}.
           </div>
           {res.parser_note && <div className="banner warn">{res.parser_note}</div>}
           {(res.warnings?.length ?? 0) > 0 && <div className="banner warn">{res.warnings!.map((w) => w.message).join(" · ")}</div>}

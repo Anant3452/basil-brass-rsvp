@@ -9,7 +9,7 @@ Upload one event's guest list (Excel). The system runs the whole RSVP process an
 1. **Validates the roster.** Missing sheet, empty guest list, guest without an email, missing or invalid host email, bad capacity, duplicate IDs. If anything is wrong the host is told exactly what to fix, and **nothing goes to guests**.
 2. **Invites every guest once** and asks: are you coming, are you bringing anyone, any dietary requirements?
 3. **Reminds** guests who haven't replied after `reminder_gap_minutes`, **at most twice**, and only before the window closes.
-4. **Reads free-text replies with Claude** (`claude-opus-5-5`, structured JSON output): attending / declined / unclear / opt-out, number of plus-ones, and dietary requirements per person. If the API is unavailable, a keyword-rules parser takes over so the app never stops.
+4. **Reads free-text replies with Google Gemini** (`gemini-2.5-flash`, JSON response schema; Claude is supported as an alternative): attending / declined / unclear / opt-out, number of plus-ones, and dietary requirements per person. If the API is unavailable, a keyword-rules parser takes over so the app never stops.
 5. **Unclear replies** ("maybe, let me check") get **one** clarification email. Still unclear, or no answer, means counted as not attending.
 6. **Never emails** a guest again once they decline or ask to be left alone.
 7. **When the window closes** (`rsvp_window_minutes`) it allocates seats: guests plus their plus-ones must fit `venue_capacity`. **VIPs first**, then everyone else **in the order they replied**. A party that doesn't fit is **WAITLISTED** and told clearly.
@@ -64,7 +64,7 @@ npm test          # run every sample through the engine
 npm run dev       # http://localhost:3000
 ```
 
-Set `ANTHROPIC_API_KEY` (locally in `.env.local`, or in Vercel → Settings → Environment Variables) to let Claude read replies. Without it, the keyword parser is used.
+Set `GEMINI_API_KEY` (free key from https://aistudio.google.com/apikey) locally in `.env.local`, or in Vercel → Settings → Environment Variables, so Gemini reads replies. Optional: `GEMINI_MODEL` to pick another model. If no Gemini key is set, `ANTHROPIC_API_KEY` (Claude) is used; with neither, or if the AI call fails, the keyword parser takes over.
 
 ## Code map
 
@@ -73,7 +73,7 @@ Set `ANTHROPIC_API_KEY` (locally in `.env.local`, or in Vercel → Settings → 
 | `app/page.tsx` | Upload UI, reply editor, results (final headcount, escalations, guests, outbox) |
 | `app/api/process/route.ts` | API endpoint: accepts multipart / raw xlsx / JSON |
 | `lib/roster.ts` | Reads the Excel file and validates it (processing: check/filter) |
-| `lib/interpret.ts` | Claude reply interpretation + keyword fallback (AI) |
+| `lib/interpret.ts` | Gemini (or Claude) reply interpretation + keyword fallback (AI) |
 | `lib/engine.ts` | RSVP timeline: invites, reminders, clarification, seat allocation, waitlist, escalation, final email |
 | `lib/run.ts` | Orchestrates validate → interpret → simulate |
 

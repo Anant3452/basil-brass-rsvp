@@ -14,4 +14,4 @@ Use QuickTime → File → New Screen Recording (or Loom). Upload to YouTube as 
    - Final headcount email: exact line format, total, dietary counts; every subject starts with [EV-02]
 5. **Add a reply live (20s).** Open "simulate guest replies" and type `G001, 2, "Yes! coming with 2 kids, one is vegan"`, run again, and show G001 now ATTENDING 3.
 6. **Errors (30s).** Upload `05_invalid_guest_without_email.xlsx` and `03_invalid_missing_event_sheet.xlsx`: a clear error, the host notification email, and 0 guest emails sent.
-7. **Architecture (30s).** Show COMPONENT_MAP.md: validator (processing) is separate from Claude (AI), keyword fallback, human review gate. Show the GitHub repo and the Vercel deployment.
+7. **Architecture (30s).** Show COMPONENT_MAP.md: validator (processing) is separate from Gemini (AI), keyword fallback, human review gate. Show the GitHub repo and the Vercel deployment.

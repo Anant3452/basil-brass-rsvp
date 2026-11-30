@@ -9,7 +9,7 @@ Columns are stages; rows are actors. Each box is a step; follow the arrows (→)
 | **Validator** (lib/roster.ts: checks the file) | | | | **[P1]** Sheets present? guests > 0? every guest has an email? host email valid? capacity/gap/window > 0? ✗ → error email to host, **0 guest emails** · ✓ → E1 | | |
 | **RSVP engine** (lib/engine.ts: virtual clock, rules) | | **[E1]** T+0: send invites to all guests → G1 | **[C1]** Event rules: capacity, reminder gap, window, VIP flags, reply order, do-not-contact list, clarification sent? | **[E2]** Reminders at gap ×1, ×2 (never to replied/declined/opted-out) · **[E3]** Unclear → one clarification · still unclear → not attending · **[E4]** At close: seat allocation VIPs first, then reply order; overflow → WAITLISTED; silent VIP → NO_REPLY | | **[E5]** Emails: confirmations, waitlist notices, `[EV] ESCALATION [Gxxx]`, `[EV] Final headcount` → W2 / host |
 | **Guests** (reply by email in own words) | | **[G1]** Free-text replies ("will bring my wife", "maybe") → A1 | | | | Receive invite / reminder / clarification / confirmation / waitlist |
-| **Claude** (claude-opus-5-5: reads replies) | | | **[C2]** System prompt: definitions of attending / declined / unclear / opt-out, plus-one counting, dietary labels; reply treated as data | | **[A1]** Structured JSON per reply: intent, plus_ones, dietary[], do_not_contact → E3/E4 | |
+| **Google Gemini** (gemini-2.5-flash: reads replies) | | | **[C2]** System prompt: definitions of attending / declined / unclear / opt-out, plus-one counting, dietary labels; reply treated as data | | **[A1]** Structured JSON per reply: intent, plus_ones, dietary[], do_not_contact → E3/E4 | |
 | **Keyword fallback** (lib/interpret.ts: backup when AI fails) | | | | **[F1]** If no API key / error / refusal → regex rules give the same JSON shape → E3/E4 | | |
 
 **Flow:** H1 → W1 → P1 → (✗ error email to host, stop) / (✓) → E1 → G1 → A1 (or F1) using context C1 + C2 → E2/E3 → E4 → E5 → W2 → **H2 (human review gate)**.
@@ -24,7 +24,7 @@ flowchart LR
   P1 -- invalid --> X[Error email to host, nothing to guests]
   P1 -- valid --> E1[Invite all guests]
   E1 --> G1[Guest free-text replies]
-  G1 --> A1[Claude: intent, plus-ones, dietary]
+  G1 --> A1[Gemini: intent, plus-ones, dietary]
   A1 -. fails .-> F1[Keyword fallback]
   C2[(Prompt definitions)] --> A1
   C1[(Event rules + guest state)] --> E2

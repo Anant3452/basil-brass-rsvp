@@ -1,4 +1,4 @@
-import { interpretReplies } from "./interpret.ts";
+import { interpretReplies, type Parser } from "./interpret.ts";
 import { readWorkbook, validateRoster, isEmail, type RawRoster } from "./roster.ts";
 import { replyKey, simulate, type SimulationResult } from "./engine.ts";
 import type { Email, EventInfo, RosterIssue } from "./types.ts";
@@ -7,7 +7,7 @@ export interface RunSuccess extends SimulationResult {
   ok: true;
   event: EventInfo;
   warnings: RosterIssue[];
-  parser: "claude" | "rules" | "none";
+  parser: Parser;
   parser_note?: string;
   final_headcount_text: string;
   started_at: string;

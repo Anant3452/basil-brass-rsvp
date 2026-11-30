@@ -116,9 +116,80 @@ For every reply decide:
 - reason: a few words explaining the decision.
 Return one result per reply, using the same id.`;
 
+type RawResult = z.infer<typeof ResultSchema>["results"][number];
+export type Parser = "gemini" | "claude" | "rules" | "none";
+
+const userPrompt = (chunk: { id: string; text: string }[]) =>
+  `Interpret these RSVP replies:\n${JSON.stringify(chunk.map((c) => ({ id: c.id, reply: c.text })), null, 1)}`;
+
+// ---- Google Gemini (REST generateContent with a JSON response schema) ----
+export const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const GEMINI_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    results: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          id: { type: "STRING" },
+          intent: { type: "STRING", enum: ["attending", "declined", "unclear", "opt_out"] },
+          plus_ones: { type: "INTEGER" },
+          dietary: { type: "ARRAY", items: { type: "STRING" } },
+          do_not_contact: { type: "BOOLEAN" },
+          reason: { type: "STRING" },
+        },
+        required: ["id", "intent", "plus_ones", "dietary", "do_not_contact", "reason"],
+      },
+    },
+  },
+  required: ["results"],
+};
+
+async function callGemini(apiKey: string, chunk: { id: string; text: string }[]): Promise<RawResult[]> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 45_000);
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`,
+      {
+        method: "POST",
+        signal: ctrl.signal,
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM }] },
+          contents: [{ role: "user", parts: [{ text: userPrompt(chunk) }] }],
+          generationConfig: { temperature: 0, responseMimeType: "application/json", responseSchema: GEMINI_SCHEMA },
+        }),
+      },
+    );
+    if (!res.ok) throw new Error(`Gemini HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+    const data = await res.json();
+    const text: string = (data?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? "").join("");
+    if (!text) throw new Error(`Gemini returned no text (${data?.candidates?.[0]?.finishReason ?? data?.promptFeedback?.blockReason ?? "unknown"})`);
+    return ResultSchema.parse(JSON.parse(text)).results;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// ---- Anthropic Claude (structured outputs) ----
+async function callClaude(chunk: { id: string; text: string }[]): Promise<RawResult[]> {
+  const client = new Anthropic({ timeout: 45_000, maxRetries: 1 });
+  const resp = await client.messages.parse({
+    model: MODEL,
+    max_tokens: 16000,
+    system: SYSTEM,
+    output_config: { effort: "low", format: zodOutputFormat(ResultSchema) },
+    messages: [{ role: "user", content: userPrompt(chunk) }],
+  });
+  if (resp.stop_reason === "refusal" || !resp.parsed_output) throw new Error("Claude declined or returned no output");
+  return resp.parsed_output.results;
+}
+
 export async function interpretReplies(
   replies: { id: string; text: string }[],
-): Promise<{ results: Map<string, Interpretation>; parser: "claude" | "rules" | "none"; note?: string }> {
+): Promise<{ results: Map<string, Interpretation>; parser: Parser; note?: string }> {
   const results = new Map<string, Interpretation>();
   if (replies.length === 0) return { results, parser: "none" };
 
@@ -127,36 +198,21 @@ export async function interpretReplies(
     return { results, parser: "rules" as const, note };
   };
 
-  if (!process.env.ANTHROPIC_API_KEY || process.env.DISABLE_AI === "1") {
-    return useRules("ANTHROPIC_API_KEY not set - keyword rules were used to read replies.");
-  }
+  const geminiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+  const provider: "gemini" | "claude" | null =
+    process.env.DISABLE_AI === "1" ? null : geminiKey ? "gemini" : process.env.ANTHROPIC_API_KEY ? "claude" : null;
+  if (!provider) return useRules("No AI key set (GEMINI_API_KEY or ANTHROPIC_API_KEY) - keyword rules were used to read replies.");
+  const label = provider === "gemini" ? `Gemini (${GEMINI_MODEL})` : "Claude";
 
-  const client = new Anthropic({ timeout: 45_000, maxRetries: 1 });
   const CHUNK = 40;
   const chunks: { id: string; text: string }[][] = [];
   for (let i = 0; i < replies.length; i += CHUNK) chunks.push(replies.slice(i, i + CHUNK));
 
   try {
-    const outputs = await Promise.all(
-      chunks.map((chunk) =>
-        client.messages.parse({
-          model: MODEL,
-          max_tokens: 16000,
-          system: SYSTEM,
-          output_config: { effort: "low", format: zodOutputFormat(ResultSchema) },
-          messages: [
-            {
-              role: "user",
-              content: `Interpret these RSVP replies:\n${JSON.stringify(chunk.map((c) => ({ id: c.id, reply: c.text })), null, 1)}`,
-            },
-          ],
-        }),
-      ),
-    );
+    const outputs = await Promise.all(chunks.map((c) => (provider === "gemini" ? callGemini(geminiKey!, c) : callClaude(c))));
     let missing = 0;
-    outputs.forEach((resp, ci) => {
-      const parsed = resp.stop_reason === "refusal" ? null : resp.parsed_output;
-      const byId = new Map((parsed?.results ?? []).map((r) => [r.id, r]));
+    outputs.forEach((out, ci) => {
+      const byId = new Map(out.map((r) => [r.id, r]));
       for (const c of chunks[ci]) {
         const r = byId.get(c.id);
         if (!r) {
@@ -169,9 +225,9 @@ export async function interpretReplies(
         results.set(c.id, { intent: r.intent, plus_ones: plus, dietary, do_not_contact: r.do_not_contact || r.intent === "opt_out", reason: r.reason });
       }
     });
-    return { results, parser: "claude", note: missing ? `${missing} reply(ies) fell back to keyword rules.` : undefined };
+    return { results, parser: provider, note: missing ? `${missing} reply(ies) fell back to keyword rules.` : undefined };
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    return useRules(`Claude was unavailable (${msg.slice(0, 120)}) - keyword rules were used to read replies.`);
+    return useRules(`${label} was unavailable (${msg.slice(0, 160)}) - keyword rules were used to read replies.`);
   }
 }
