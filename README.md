@@ -2,7 +2,7 @@
 
 Upload one event's guest list (Excel). The system runs the whole RSVP process and gives the host a reliable **Final headcount** and dietary summary, with no executive chasing guests.
 
-**Live app:** https://basil-brass-rsvp.vercel.app  ·  **API:** `POST /api/process`
+**Live app:** https://basilbrass-headcount.vercel.app · **Repo:** https://github.com/Anant3452/basil-brass-rsvp  ·  **API:** `POST /api/process`
 
 ## What it does
 
@@ -45,7 +45,7 @@ Time is **simulated**: the app runs the full timeline (T+0 invites → reminders
 ## API
 
 ```bash
-curl -X POST -F "file=@roster.xlsx" https://basil-brass-rsvp.vercel.app/api/process
+curl -X POST -F "file=@roster.xlsx" https://basilbrass-headcount.vercel.app/api/process
 ```
 
 Also accepts the raw `.xlsx` as the request body, or JSON `{guests:[...], event:{...}, replies:[...]}`.
