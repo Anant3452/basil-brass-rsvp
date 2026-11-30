@@ -111,7 +111,7 @@ For every reply decide:
   - "unclear": maybe / not sure / let me check / tentative / conditional / off-topic / contradictory. When in doubt, use "unclear".
   - "opt_out": the guest only asks not to be emailed or contacted any more (unsubscribe, stop emailing, leave me alone) without clearly saying they are coming.
 - plus_ones: how many EXTRA people the guest is bringing (not counting the guest). "will bring my wife" = 1, "me and my two kids" = 2, "+1" = 1, "coming alone" = 0. Use 0 unless intent is "attending".
-- dietary: one entry per person in the party who has a requirement, using short canonical labels such as "Vegetarian", "Vegan", "Jain", "Gluten-free", "Halal", "Nut allergy", "Dairy-free", "Eggless". "My wife and I are vegetarian" = ["Vegetarian","Vegetarian"]. Non-veg, "no restrictions" or "anything" are not requirements. Empty list unless intent is "attending".
+- dietary: one entry for EACH PERSON the reply says has a requirement - only those people, never the whole party by default. Use short canonical labels such as "Vegetarian", "Vegan", "Jain", "Gluten-free", "Halal", "Nut allergy", "Dairy-free", "Eggless". Examples: "My wife and I are vegetarian" = ["Vegetarian","Vegetarian"]; "bringing my wife and our two kids, the kids are allergic to peanuts" = ["Nut allergy","Nut allergy"]; "coming with 2 colleagues, one is Jain" = ["Jain"]; "we're all vegan" with 2 plus-ones = ["Vegan","Vegan","Vegan"]. Non-veg, "no restrictions" or "anything" are not requirements. Empty list unless intent is "attending".
 - do_not_contact: true if the guest asks not to be emailed/contacted again (even if they also say they are coming), else false.
 - reason: a few words explaining the decision.
 Return one result per reply, using the same id.`;
