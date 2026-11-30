@@ -2,7 +2,7 @@
 
 About 4 minutes. Lines in **[brackets]** are what you do on screen. Everything else is what you say. This is a guide, not a teleprompter: if a line comes out differently when you say it, keep your version.
 
-**Before recording:** open the live app, the GitHub repo and the Vercel project in tabs. Download four files from the app's sample list: the template, `02_full_scenario`, `05_invalid_guest_without_email` and `03_invalid_missing_event_sheet`. Do one test run so Gemini is warmed up.
+**Before recording:** open the live app, the GitHub repo and the Vercel project in tabs. You don't need to download anything: each sample on the right has a **Use** button that loads it in one click. Do one test run so Gemini is warmed up. (Optional: download `02_full_scenario` if you want to show its Replies sheet in Excel.)
 
 ---
 
@@ -20,39 +20,39 @@ About 4 minutes. Lines in **[brackets]** are what you do on screen. Everything e
 
 **[Scroll down the page slowly]**
 
-> This is live on Vercel, no login. There are sample files here, and at the bottom there's an API, so a test script can hit it directly.
+> This is live on Vercel, no login. Upload's on the left, sample files on the right that load in one click, and further down there's how it works and an API, so a test script can hit it directly.
 
 ## 3. The basic template (0:35 – 1:05)
 
-**[Upload the template → Run]**
+**[Click Use on "Official template" → Run headcount]**
 
 > Let me start with the exact template from the brief. It's one guest, Neha, and she's a VIP.
 >
 > There are no replies in this file, so watch what happens. She gets invited at minute zero, a reminder at 15, another at 30, and that's it. Two reminders, max. Then the window closes at 45.
 
-**[Point at the Final headcount, then the escalation]**
+**[Point at the headcount numbers, the Final headcount email, then VIP escalations on the right]**
 
 > She never answered, so she's NO_REPLY and doesn't count. But she's a VIP, so the host gets a separate heads-up: "ESCALATION G001". It's the host's call what to do with her.
 
 ## 4. Typing a reply (1:05 – 1:30)
 
-**[Open "simulate guest replies" → Add reply → G001, minute 2 → type: `Yes! Coming with my two kids, one of them is vegan` → Run]**
+**[Open "Guest replies" → Add reply → G001, minute 2 → type: `Yes! Coming with my two kids, one of them is vegan` → Run headcount]**
 
 > Now say Neha does reply, and like a normal person she writes: "Yes! Coming with my two kids, one of them is vegan."
 >
 > No form, no dropdowns. Gemini reads it.
 
-**[Point at the result]**
+**[Point at the "Replies read by Gemini" badge, then the headcount]**
 
 > And it gets it right. She's coming, that's three seats, one vegan. The escalation's gone too.
 
 ## 5. A real-looking event (1:30 – 2:50)
 
-**[Quickly show the Replies sheet in Excel, then upload `02_full_scenario` → Run]**
+**[Optional: quickly show the Replies sheet in Excel. Then click Use on "Full event" → Run headcount]**
 
 > Okay, something messier. Ten guests, a venue that only fits eight, and a bunch of replies written the way people actually text.
 
-**[Scroll to the Guests table, point as you go]**
+**[Open the Guests tab. Click a guest's row to show their reply and Gemini's reading of it]**
 
 > G002 says he's bringing his wife and they're both vegetarian. So that's two seats and two vegetarians. You can actually see Gemini's reasoning right here.
 >
@@ -64,23 +64,23 @@ About 4 minutes. Lines in **[brackets]** are what you do on screen. Everything e
 >
 > G001 and G004 are VIPs who never replied, so the host gets flagged about both.
 
-**[Scroll up to the Final headcount email]**
+**[Switch to the Summary tab]**
 
 > And this is what the host actually gets. One email, one line per guest, exactly in the format from the brief. Then the total, seven out of eight, and the dietary counts underneath.
 
-**[Expand the outbox]**
+**[Open the Outbox tab, click one email to open it]**
 
-> If you want to see everything, here's every email it sent, all 26 of them. And notice there's nothing to the caterer. The app only talks to guests and the host.
+> If you want to see everything, here's every email it sent, all 26, laid out on a timeline: invites at the start, reminders, then everything at close. And notice there's nothing to the caterer. The app only talks to guests and the host.
 
 ## 6. Breaking it on purpose (2:50 – 3:20)
 
-**[Upload `05_invalid_guest_without_email` → Run]**
+**[Click Use on "Guest without email" → Run headcount]**
 
 > Now let me try to break it. In this file one guest has no email address.
 >
-> It doesn't crash. It tells you exactly which row is the problem, writes the host an email about it, and doesn't send a single email to the guests.
+> It doesn't crash. It tells you exactly which row is the problem, writes the host an email about it, and you can see the green tag: nothing was sent to any guest.
 
-**[Upload `03_invalid_missing_event_sheet` → Run]**
+**[Click Use on "Missing Event sheet" → Run headcount]**
 
 > And here the whole Event sheet is missing. Same thing: a clear message, nothing goes out, and the app keeps running.
 
@@ -106,5 +106,5 @@ About 4 minutes. Lines in **[brackets]** are what you do on screen. Everything e
 - Don't read word for word. Glance at the section, then say it your way. It'll sound much more natural.
 - Pause a beat after each click so the screen catches up. If Gemini takes a second, just say "give it a sec…"
 - A small stumble is fine. You don't need to re-record for it.
-- Only use the reply editor on the template file. It replaces the Replies sheet in whatever file you upload.
+- Loading a new file clears any replies you typed, so the Full event sample always shows its own replies.
 - Upload as YouTube **Unlisted** or Drive **"Anyone with the link"**, then test the link in a private window.
