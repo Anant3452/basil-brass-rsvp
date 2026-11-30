@@ -8,6 +8,7 @@ export interface RunSuccess extends SimulationResult {
   event: EventInfo;
   warnings: RosterIssue[];
   parser: Parser;
+  model?: string;
   parser_note?: string;
   final_headcount_text: string;
   started_at: string;
@@ -56,13 +57,14 @@ export async function runFromRaw(raw: RawRoster): Promise<RunResult> {
   if (parsed.errors.length || !parsed.event) return failure(parsed.errors, parsed.warnings, parsed.event);
 
   const started = new Date();
-  const { results, parser, note } = await interpretReplies(parsed.replies.map((r) => ({ id: replyKey(r), text: r.text })));
+  const { results, parser, model, note } = await interpretReplies(parsed.replies.map((r) => ({ id: replyKey(r), text: r.text })));
   const sim = simulate(parsed.event, parsed.guests, parsed.replies, results, started);
   return {
     ok: true,
     event: parsed.event,
     warnings: parsed.warnings,
     parser,
+    model,
     parser_note: note,
     started_at: started.toISOString(),
     window_closes_at: new Date(started.getTime() + parsed.event.rsvp_window_minutes * 60_000).toISOString(),

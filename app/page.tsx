@@ -14,7 +14,7 @@ interface Result {
   ok: boolean; message?: string; errors?: Issue[]; warnings?: Issue[]; host_notification?: Email | null;
   event?: { event_id: string; event_name: string; venue_capacity: number; host_email: string; reminder_gap_minutes: number; rsvp_window_minutes: number };
   final_headcount?: { subject: string; to: string; body: string; total_headcount: number; dietary: Record<string, number> };
-  escalations?: Email[]; emails?: Email[]; guests?: GuestOut[]; parser?: string; parser_note?: string;
+  escalations?: Email[]; emails?: Email[]; guests?: GuestOut[]; parser?: string; model?: string; parser_note?: string;
   summary?: { capacity: number; total_headcount: number; seats_left: number; attending: number; declined: number; waitlisted: number; no_reply: number; vip_escalations: number; emails_sent: number };
 }
 interface ReplyRow { guest_id: string; minutes_after_start: string; reply: string }
@@ -158,7 +158,7 @@ export default function Home() {
         <>
           <div className="banner ok">
             ✓ {res.event?.event_id} · {res.event?.event_name}: window closed after {res.event?.rsvp_window_minutes} min (simulated). {res.summary.emails_sent} emails sent.
-            {" "}Replies read by: {res.parser === "gemini" ? "Google Gemini" : res.parser === "claude" ? "Claude" : res.parser === "rules" ? "keyword rules (fallback)" : "n/a (no replies)"}.
+            {" "}Replies read by: {res.parser === "gemini" ? `Google Gemini (${res.model})` : res.parser === "claude" ? "Claude" : res.parser === "rules" ? "keyword rules (fallback)" : "n/a (no replies)"}.
           </div>
           {res.parser_note && <div className="banner warn">{res.parser_note}</div>}
           {(res.warnings?.length ?? 0) > 0 && <div className="banner warn">{res.warnings!.map((w) => w.message).join(" · ")}</div>}

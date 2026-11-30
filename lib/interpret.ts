@@ -123,7 +123,31 @@ const userPrompt = (chunk: { id: string; text: string }[]) =>
   `Interpret these RSVP replies:\n${JSON.stringify(chunk.map((c) => ({ id: c.id, reply: c.text })), null, 1)}`;
 
 // ---- Google Gemini (REST generateContent with a JSON response schema) ----
-export const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta";
+let geminiModelCache: string | null = process.env.GEMINI_MODEL || null;
+export const geminiModelName = () => geminiModelCache ?? "auto";
+
+/** Ask Google which models this key can use and pick the newest stable "flash" model. */
+async function discoverGeminiModel(apiKey: string): Promise<string> {
+  const res = await fetch(`${GEMINI_BASE}/models?pageSize=1000`, { headers: { "x-goog-api-key": apiKey } });
+  if (!res.ok) throw new Error(`Gemini ListModels HTTP ${res.status}: ${(await res.text()).slice(0, 160)}`);
+  const data = (await res.json()) as { models?: { name: string; supportedGenerationMethods?: string[] }[] };
+  const usable = (data.models ?? [])
+    .filter((m) => m.supportedGenerationMethods?.includes("generateContent"))
+    .map((m) => m.name.replace(/^models\//, ""))
+    .filter((n) => /^gemini-/.test(n) && !/(image|tts|audio|live|embedding|vision|thinking|robotics|computer|search|native)/.test(n));
+  // Preferred model first (exact name, then any variant such as a dated or preview build).
+  const PREFERRED = "gemini-3.5-flash-lite";
+  const pref = usable.find((n) => n === PREFERRED) ?? usable.find((n) => n === `${PREFERRED}-latest`) ?? usable.find((n) => n.startsWith(`${PREFERRED}-`));
+  if (pref) return pref;
+  const version = (n: string) => parseFloat(n.match(/^gemini-(\d+(?:\.\d+)?)/)?.[1] ?? "0");
+  const score = (n: string) =>
+    version(n) * 100 + (/flash/.test(n) ? 20 : 0) - (/lite/.test(n) ? 5 : 0) - (/(preview|exp)/.test(n) ? 10 : 0) - (/-\d{3,}$/.test(n) ? 1 : 0) + (/latest/.test(n) ? 0.5 : 0);
+  const best = usable.filter((n) => /flash/.test(n)).sort((a, b) => score(b) - score(a))[0] ?? usable.sort((a, b) => score(b) - score(a))[0];
+  if (!best) throw new Error("No Gemini model that supports generateContent is available for this key");
+  return best;
+}
+
 const GEMINI_SCHEMA = {
   type: "OBJECT",
   properties: {
@@ -146,12 +170,14 @@ const GEMINI_SCHEMA = {
   required: ["results"],
 };
 
-async function callGemini(apiKey: string, chunk: { id: string; text: string }[]): Promise<RawResult[]> {
+async function callGemini(apiKey: string, chunk: { id: string; text: string }[], retried = false): Promise<RawResult[]> {
+  if (!geminiModelCache) geminiModelCache = await discoverGeminiModel(apiKey);
+  const model = geminiModelCache;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 45_000);
   try {
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`,
+      `${GEMINI_BASE}/models/${encodeURIComponent(model)}:generateContent`,
       {
         method: "POST",
         signal: ctrl.signal,
@@ -163,6 +189,11 @@ async function callGemini(apiKey: string, chunk: { id: string; text: string }[])
         }),
       },
     );
+    if (res.status === 404 && !retried) {
+      // Model retired or not available to this key: rediscover once.
+      geminiModelCache = await discoverGeminiModel(apiKey);
+      if (geminiModelCache !== model) return callGemini(apiKey, chunk, true);
+    }
     if (!res.ok) throw new Error(`Gemini HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
     const data = await res.json();
     const text: string = (data?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? "").join("");
@@ -189,7 +220,7 @@ async function callClaude(chunk: { id: string; text: string }[]): Promise<RawRes
 
 export async function interpretReplies(
   replies: { id: string; text: string }[],
-): Promise<{ results: Map<string, Interpretation>; parser: Parser; note?: string }> {
+): Promise<{ results: Map<string, Interpretation>; parser: Parser; model?: string; note?: string }> {
   const results = new Map<string, Interpretation>();
   if (replies.length === 0) return { results, parser: "none" };
 
@@ -202,7 +233,7 @@ export async function interpretReplies(
   const provider: "gemini" | "claude" | null =
     process.env.DISABLE_AI === "1" ? null : geminiKey ? "gemini" : process.env.ANTHROPIC_API_KEY ? "claude" : null;
   if (!provider) return useRules("No AI key set (GEMINI_API_KEY or ANTHROPIC_API_KEY) - keyword rules were used to read replies.");
-  const label = provider === "gemini" ? `Gemini (${GEMINI_MODEL})` : "Claude";
+  const label = () => (provider === "gemini" ? `Gemini (${geminiModelName()})` : "Claude");
 
   const CHUNK = 40;
   const chunks: { id: string; text: string }[][] = [];
@@ -225,9 +256,9 @@ export async function interpretReplies(
         results.set(c.id, { intent: r.intent, plus_ones: plus, dietary, do_not_contact: r.do_not_contact || r.intent === "opt_out", reason: r.reason });
       }
     });
-    return { results, parser: provider, note: missing ? `${missing} reply(ies) fell back to keyword rules.` : undefined };
+    return { results, parser: provider, model: provider === "gemini" ? geminiModelName() : MODEL, note: missing ? `${missing} reply(ies) fell back to keyword rules.` : undefined };
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    return useRules(`${label} was unavailable (${msg.slice(0, 160)}) - keyword rules were used to read replies.`);
+    return useRules(`${label()} was unavailable (${msg.slice(0, 160)}) - keyword rules were used to read replies.`);
   }
 }

@@ -9,7 +9,7 @@ Upload one event's guest list (Excel). The system runs the whole RSVP process an
 1. **Validates the roster.** Missing sheet, empty guest list, guest without an email, missing or invalid host email, bad capacity, duplicate IDs. If anything is wrong the host is told exactly what to fix, and **nothing goes to guests**.
 2. **Invites every guest once** and asks: are you coming, are you bringing anyone, any dietary requirements?
 3. **Reminds** guests who haven't replied after `reminder_gap_minutes`, **at most twice**, and only before the window closes.
-4. **Reads free-text replies with Google Gemini** (`gemini-2.5-flash`, JSON response schema; Claude is supported as an alternative): attending / declined / unclear / opt-out, number of plus-ones, and dietary requirements per person. If the API is unavailable, a keyword-rules parser takes over so the app never stops.
+4. **Reads free-text replies with Google Gemini** (`gemini-3.5-flash-lite` when available, otherwise the newest Flash model the key can use; JSON response schema; Claude is supported as an alternative): attending / declined / unclear / opt-out, number of plus-ones, and dietary requirements per person. If the API is unavailable, a keyword-rules parser takes over so the app never stops.
 5. **Unclear replies** ("maybe, let me check") get **one** clarification email. Still unclear, or no answer, means counted as not attending.
 6. **Never emails** a guest again once they decline or ask to be left alone.
 7. **When the window closes** (`rsvp_window_minutes`) it allocates seats: guests plus their plus-ones must fit `venue_capacity`. **VIPs first**, then everyone else **in the order they replied**. A party that doesn't fit is **WAITLISTED** and told clearly.
