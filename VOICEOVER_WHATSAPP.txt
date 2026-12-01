@@ -12,40 +12,40 @@ So I built this. The host uploads the guest list, and the app handles everything
 
 *2. The link (0:25 - 0:35)*
 
-_[Scroll down the page slowly]_
+_[Hover over the upload box, then the sample links]_
 
-This is live on Vercel, no login. Upload's on the left, sample files on the right that load in one click, and further down there's how it works and an API, so a test script can hit it directly.
+This is live on Vercel, no login. It's deliberately simple: one box to upload the guest list, and a few sample files underneath. There's also an API link at the bottom, so a test script can hit it directly.
 
 
 *3. The basic template (0:35 - 1:05)*
 
-_[Click Use on "Official template" → Run headcount]_
+_[Click "Official template" under the upload box → Run headcount]_
 
 Let me start with the exact template from the brief. It's one guest, Neha, and she's a VIP.
 
 There are no replies in this file, so watch what happens. She gets invited at minute zero, a reminder at 15, another at 30, and that's it. Two reminders, max. Then the window closes at 45.
 
-_[Point at the headcount numbers, the Final headcount email, then VIP escalations on the right]_
+_[Point at the big headcount number, the Final headcount email, then VIP escalations on the right]_
 
 She never answered, so she's NO_REPLY and doesn't count. But she's a VIP, so the host gets a separate heads-up: "ESCALATION G001". It's the host's call what to do with her.
 
 
 *4. Typing a reply (1:05 - 1:30)*
 
-_[Open "Guest replies" → Add reply → G001, minute 2 → type: Yes! Coming with my two kids, one of them is vegan → Run headcount]_
+_[Click "+ Add guest replies" → G001, minute 2 → type: Yes! Coming with my two kids, one of them is vegan → Run headcount]_
 
 Now say Neha does reply, and like a normal person she writes: "Yes! Coming with my two kids, one of them is vegan."
 
 No form, no dropdowns. Gemini reads it.
 
-_[Point at the "Replies read by Gemini" badge, then the headcount]_
+_[Point at "replies read by Gemini" above the event name, then the big number]_
 
 And it gets it right. She's coming, that's three seats, one vegan. The escalation's gone too.
 
 
 *5. A real-looking event (1:30 - 2:50)*
 
-_[Optional: quickly show the Replies sheet in Excel. Then click Use on "Full event" → Run headcount]_
+_[Optional: quickly show the Replies sheet in Excel. Then click ✕ on the file, click "Full event" → Run headcount]_
 
 Okay, something messier. Ten guests, a venue that only fits eight, and a bunch of replies written the way people actually text.
 
@@ -72,13 +72,13 @@ If you want to see everything, here's every email it sent, all 26, laid out on a
 
 *6. Breaking it on purpose (2:50 - 3:20)*
 
-_[Click Use on "Guest without email" → Run headcount]_
+_[Click ✕ on the file, then "Invalid file" → "Guest without email" → Run headcount]_
 
 Now let me try to break it. In this file one guest has no email address.
 
-It doesn't crash. It tells you exactly which row is the problem, writes the host an email about it, and you can see the green tag: nothing was sent to any guest.
+It doesn't crash. It tells you exactly which row is the problem, writes the host an email about it, and it says right at the top: nothing was sent to any guest.
 
-_[Click Use on "Missing Event sheet" → Run headcount]_
+_[Click ✕, then "Invalid file" → "Missing Event sheet" → Run headcount]_
 
 And here the whole Event sheet is missing. Same thing: a clear message, nothing goes out, and the app keeps running.
 

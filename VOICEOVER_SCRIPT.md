@@ -2,7 +2,7 @@
 
 About 4 minutes. Lines in **[brackets]** are what you do on screen. Everything else is what you say. This is a guide, not a teleprompter: if a line comes out differently when you say it, keep your version.
 
-**Before recording:** open the live app, the GitHub repo and the Vercel project in tabs. You don't need to download anything: each sample on the right has a **Use** button that loads it in one click. Do one test run so Gemini is warmed up. (Optional: download `02_full_scenario` if you want to show its Replies sheet in Excel.)
+**Before recording:** open the live app, the GitHub repo and the Vercel project in tabs. You don't need to download anything: the sample links under the upload box ("Try a sample") load a file in one click. Do one test run so Gemini is warmed up. (Optional: download `02_full_scenario` if you want to show its Replies sheet in Excel.)
 
 ---
 
@@ -18,37 +18,37 @@ About 4 minutes. Lines in **[brackets]** are what you do on screen. Everything e
 
 ## 2. The link (0:25 – 0:35)
 
-**[Scroll down the page slowly]**
+**[Hover over the upload box, then the sample links]**
 
-> This is live on Vercel, no login. Upload's on the left, sample files on the right that load in one click, and further down there's how it works and an API, so a test script can hit it directly.
+> This is live on Vercel, no login. It's deliberately simple: one box to upload the guest list, and a few sample files underneath. There's also an API link at the bottom, so a test script can hit it directly.
 
 ## 3. The basic template (0:35 – 1:05)
 
-**[Click Use on "Official template" → Run headcount]**
+**[Click "Official template" under the upload box → Run headcount]**
 
 > Let me start with the exact template from the brief. It's one guest, Neha, and she's a VIP.
 >
 > There are no replies in this file, so watch what happens. She gets invited at minute zero, a reminder at 15, another at 30, and that's it. Two reminders, max. Then the window closes at 45.
 
-**[Point at the headcount numbers, the Final headcount email, then VIP escalations on the right]**
+**[Point at the big headcount number, the Final headcount email, then VIP escalations on the right]**
 
 > She never answered, so she's NO_REPLY and doesn't count. But she's a VIP, so the host gets a separate heads-up: "ESCALATION G001". It's the host's call what to do with her.
 
 ## 4. Typing a reply (1:05 – 1:30)
 
-**[Open "Guest replies" → Add reply → G001, minute 2 → type: `Yes! Coming with my two kids, one of them is vegan` → Run headcount]**
+**[Click "+ Add guest replies" → G001, minute 2 → type: `Yes! Coming with my two kids, one of them is vegan` → Run headcount]**
 
 > Now say Neha does reply, and like a normal person she writes: "Yes! Coming with my two kids, one of them is vegan."
 >
 > No form, no dropdowns. Gemini reads it.
 
-**[Point at the "Replies read by Gemini" badge, then the headcount]**
+**[Point at "replies read by Gemini" above the event name, then the big number]**
 
 > And it gets it right. She's coming, that's three seats, one vegan. The escalation's gone too.
 
 ## 5. A real-looking event (1:30 – 2:50)
 
-**[Optional: quickly show the Replies sheet in Excel. Then click Use on "Full event" → Run headcount]**
+**[Optional: quickly show the Replies sheet in Excel. Then click ✕ on the file, click "Full event" → Run headcount]**
 
 > Okay, something messier. Ten guests, a venue that only fits eight, and a bunch of replies written the way people actually text.
 
@@ -74,13 +74,13 @@ About 4 minutes. Lines in **[brackets]** are what you do on screen. Everything e
 
 ## 6. Breaking it on purpose (2:50 – 3:20)
 
-**[Click Use on "Guest without email" → Run headcount]**
+**[Click ✕ on the file, then "Invalid file" → "Guest without email" → Run headcount]**
 
 > Now let me try to break it. In this file one guest has no email address.
 >
-> It doesn't crash. It tells you exactly which row is the problem, writes the host an email about it, and you can see the green tag: nothing was sent to any guest.
+> It doesn't crash. It tells you exactly which row is the problem, writes the host an email about it, and it says right at the top: nothing was sent to any guest.
 
-**[Click Use on "Missing Event sheet" → Run headcount]**
+**[Click ✕, then "Invalid file" → "Missing Event sheet" → Run headcount]**
 
 > And here the whole Event sheet is missing. Same thing: a clear message, nothing goes out, and the app keeps running.
 
