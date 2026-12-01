@@ -49,6 +49,8 @@ const P: Record<string, string> = {
   send: "M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z",
   bell: "M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9Zm4.3 13a2 2 0 0 0 3.4 0",
   seat: "M5 21v-4m14 4v-4M6 13V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v7M4 13h16v4H4v-4Z",
+  sun: "M12 4V2m0 20v-2m8-8h2M2 12h2m13.7-5.7 1.4-1.4M4.9 19.1l1.4-1.4m11.4 0 1.4 1.4M4.9 4.9l1.4 1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z",
+  moon: "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z",
   refresh: "M20 11a8 8 0 0 0-14.9-3.9L4 9m0-5v5h5m-5 4a8 8 0 0 0 14.9 3.9L20 15m0 5v-5h-5",
 };
 function Icon({ name, size = 16, stroke = 1.8 }: { name: string; size?: number; stroke?: number }) {
@@ -128,6 +130,18 @@ export default function Home() {
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [moreOpen, setMoreOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const [theme, setTheme] = useState<"light" | "dark" | null>(null);
+
+  useEffect(() => {
+    const saved = document.documentElement.dataset.theme;
+    setTheme(saved === "light" || saved === "dark" ? saved : window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  }, []);
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch { /* storage unavailable: still switch for this visit */ }
+    setTheme(next);
+  };
 
   const flash = (msg: string) => { setToast(msg); setTimeout(() => setToast(null), 1800); };
   const reset = () => { setFile(null); setRes(null); setRows([]); setRepliesOpen(false); };
@@ -267,7 +281,12 @@ export default function Home() {
             <span className="logo-mark"><Icon name="seat" size={14} stroke={2} /></span>
             Basil &amp; Brass
           </a>
-          <a className="nav-link" href="https://github.com/Anant3452/basil-brass-rsvp" target="_blank" rel="noreferrer"><Icon name="github" /> GitHub</a>
+          <div className="nav-right">
+            <a className="nav-link" href="https://github.com/Anant3452/basil-brass-rsvp" target="_blank" rel="noreferrer"><Icon name="github" /> GitHub</a>
+            <button className="theme-btn" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} title={theme === "dark" ? "Light mode" : "Dark mode"}>
+              <Icon name={theme === "dark" ? "sun" : "moon"} size={17} />
+            </button>
+          </div>
         </div>
       </nav>
 
