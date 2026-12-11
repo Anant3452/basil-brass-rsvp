@@ -21,15 +21,15 @@ export interface RunFailure {
   message: string;
   errors: RosterIssue[];
   warnings: RosterIssue[];
-  /** The email the host receives explaining the problem (null if there is no usable host email). */
-  host_notification: Email | null;
+  /** The notice the host receives explaining the problem (always present; emailed only when a valid host email exists). */
+  host_notification: Email;
   emails: Email[]; // never contains guest emails
   guests_emailed: 0;
 }
 
 export type RunResult = RunSuccess | RunFailure;
 
-function failure(errors: RosterIssue[], warnings: RosterIssue[], event: Partial<EventInfo> | null): RunFailure {
+export function failure(errors: RosterIssue[], warnings: RosterIssue[], event: Partial<EventInfo> | null): RunFailure {
   const id = event?.event_id || "NO-EVENT-ID";
   const host = event?.host_email && isEmail(event.host_email) ? event.host_email : null;
   const body =
@@ -37,9 +37,15 @@ function failure(errors: RosterIssue[], warnings: RosterIssue[], event: Partial<
     `Please fix the following and upload the file again:\n` +
     errors.map((e, i) => `${i + 1}. ${e.message}`).join("\n") +
     (warnings.length ? `\n\nAlso worth checking:\n` + warnings.map((w) => `- ${w.message}`).join("\n") : "");
-  const note: Email | null = host
-    ? { minute: 0, at: new Date().toISOString(), to: host, subject: `[${id}] Guest list problem - nothing sent to guests`, body, type: "roster_error" }
-    : null;
+  // Always tell the host. With no usable host email the notice is shown on screen / returned by the API instead of mailed.
+  const note: Email = {
+    minute: 0,
+    at: new Date().toISOString(),
+    to: host ?? "host (no valid host email in file - shown on screen)",
+    subject: `[${id}] Guest list problem - nothing sent to guests`,
+    body,
+    type: "roster_error",
+  };
   return {
     ok: false,
     error: "INVALID_ROSTER",
@@ -47,7 +53,7 @@ function failure(errors: RosterIssue[], warnings: RosterIssue[], event: Partial<
     errors,
     warnings,
     host_notification: note,
-    emails: note ? [note] : [],
+    emails: host ? [note] : [],
     guests_emailed: 0,
   };
 }

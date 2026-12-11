@@ -353,7 +353,7 @@ export default function Home() {
                   ))}
                   <div className="host-note">
                     <Icon name="mail" size={15} />
-                    {res.host_notification
+                    {res.host_notification?.to.includes("@")
                       ? <span>The host gets an email: <b>{res.host_notification.subject}</b> <button className="link-btn" onClick={() => copy(`Subject: ${res.host_notification!.subject}\n\n${res.host_notification!.body}`, "Email")}>Copy</button></span>
                       : <span>No valid host email in the file, so the problem is shown here only.</span>}
                   </div>

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { readWorkbook, type RawRoster } from "@/lib/roster.ts";
-import { runFromRaw, type RunResult } from "@/lib/run.ts";
+import { failure, runFromRaw, type RunResult } from "@/lib/run.ts";
+import type { RosterIssue } from "@/lib/types.ts";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -64,7 +65,7 @@ export async function POST(req: Request) {
       for (const [, v] of form.entries()) if (typeof v === "object" && v !== null && "arrayBuffer" in v) { file = v as File; break; }
       if (!file || file.size === 0) return bad("NO_FILE", "No file was uploaded. Attach the guest list as an .xlsx file.");
       const raw = await readWorkbook(Buffer.from(await file.arrayBuffer()));
-      if ("code" in raw) return reply({ ok: false, error: "INVALID_ROSTER", message: (raw as { message: string }).message, errors: [raw], warnings: [], host_notification: null, emails: [], guests_emailed: 0 }, 400);
+      if ("code" in raw) return reply(failure([raw as RosterIssue], [], null), 400);
       const override = parseReplies(form.get("replies"));
       if (override) (raw as RawRoster).replies = override;
       return done(await runFromRaw(raw as RawRoster));
@@ -96,7 +97,7 @@ export async function POST(req: Request) {
     const buf = Buffer.from(await req.arrayBuffer());
     if (buf.length === 0) return bad("NO_FILE", "The request body was empty. POST the .xlsx roster file.");
     const raw = await readWorkbook(buf);
-    if ("code" in raw) return reply({ ok: false, error: "INVALID_ROSTER", message: (raw as { message: string }).message, errors: [raw], warnings: [], host_notification: null, emails: [], guests_emailed: 0 }, 400);
+    if ("code" in raw) return reply(failure([raw as RosterIssue], [], null), 400);
     return done(await runFromRaw(raw as RawRoster));
   } catch (err) {
     console.error(err);
