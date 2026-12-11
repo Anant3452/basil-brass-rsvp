@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { readWorkbook, type RawRoster } from "@/lib/roster.ts";
 import { failure, runFromRaw, type RunResult } from "@/lib/run.ts";
 import type { RosterIssue } from "@/lib/types.ts";
+import { deliver, type Delivery } from "@/lib/send.ts";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -16,7 +17,11 @@ const CORS = {
 const reply = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: CORS });
 const bad = (code: string, message: string, status = 400) =>
   reply({ ok: false, error: code, message, errors: [{ code, message }], warnings: [], host_notification: null, emails: [], guests_emailed: 0 }, status);
-const done = (r: RunResult) => reply(r, r.ok ? 200 : 400);
+// Sends the outbox through Resend when RESEND_API_KEY is set, then returns the result with a delivery report.
+async function done(r: RunResult) {
+  const delivery: Delivery = await deliver(r.emails);
+  return reply({ ...r, delivery }, r.ok ? 200 : 400);
+}
 
 export async function OPTIONS() {
   return new NextResponse(null, { status: 204, headers: CORS });
@@ -68,7 +73,7 @@ export async function POST(req: Request) {
       if ("code" in raw) return reply(failure([raw as RosterIssue], [], null), 400);
       const override = parseReplies(form.get("replies"));
       if (override) (raw as RawRoster).replies = override;
-      return done(await runFromRaw(raw as RawRoster));
+      return await done(await runFromRaw(raw as RawRoster));
     }
 
     if (ct.includes("application/json")) {
@@ -82,7 +87,7 @@ export async function POST(req: Request) {
       const b = body as { guests?: unknown; event?: unknown; replies?: unknown; Guests?: unknown; Event?: unknown; Replies?: unknown };
       const guests = (b.guests ?? b.Guests) as RawRoster["guests"];
       const event = (b.event ?? b.Event) as RawRoster["event"];
-      return done(
+      return await done(
         await runFromRaw({
           guests: Array.isArray(guests) ? guests : null,
           event: event && typeof event === "object" ? event : null,
@@ -98,7 +103,7 @@ export async function POST(req: Request) {
     if (buf.length === 0) return bad("NO_FILE", "The request body was empty. POST the .xlsx roster file.");
     const raw = await readWorkbook(buf);
     if ("code" in raw) return reply(failure([raw as RosterIssue], [], null), 400);
-    return done(await runFromRaw(raw as RawRoster));
+    return await done(await runFromRaw(raw as RawRoster));
   } catch (err) {
     console.error(err);
     return bad("INTERNAL_ERROR", "Something went wrong while processing the roster. No emails were sent to guests.", 500);
